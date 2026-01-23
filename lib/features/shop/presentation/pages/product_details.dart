@@ -1,15 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart'; // 1. REQUIRED for ConsumerWidget
+import 'package:shop_clean_api/features/shop/presentation/providers/cart_provider.dart';
+import 'package:shop_clean_api/features/shop/presentation/pages/cart_screen.dart';
 import '../../domain/entities/product.dart';
 
-class ProductDetailPage extends StatelessWidget {
+// 3. Change StatelessWidget -> ConsumerWidget
+class ProductDetailPage extends ConsumerWidget {
   final Product product;
 
   const ProductDetailPage({super.key, required this.product});
 
   @override
-  Widget build(BuildContext context) {
+  // 4. Add 'WidgetRef ref' to the build method
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      appBar: AppBar(title: Text(product.title)),
+      appBar: AppBar(
+        title: Text(product.title),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_cart),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CartPage()),
+              );
+            },
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,6 +83,21 @@ class ProductDetailPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          // 5. NOW THIS WORKS (because we have 'ref')
+          ref.read(cartProvider.notifier).addToCart(product);
+
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Added to cart!"),
+              duration: Duration(seconds: 1),
+            ),
+          );
+        },
+        label: const Text("Add to Cart"),
+        icon: const Icon(Icons.add_shopping_cart),
       ),
     );
   }

@@ -9,7 +9,7 @@ class ProductRepositoryImpl implements ProductRepository {
   ProductRepositoryImpl(this.remoteDataSource);
 
   @override
-  Future<List<Product>> getProducts() async {
-    return await remoteDataSource.getAllProducts();
+  Future<List<Product>> getProducts({int? categoryId}) async {
+    return await remoteDataSource.getAllProducts(categoryId: categoryId);
   }
 }
